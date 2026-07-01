@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Submission Windows – RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-calendar-range"></i> Submission Windows</h2>
+  <p>Open and close result submission periods for lecturers</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <!-- Create window -->
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">
+        <h6 class="card-header-title"><i class="bi bi-plus-circle"></i> Open New Window</h6>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('examiner.create_window') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="mb-3">
+            <label class="form-label">Window Name</label>
+            <input class="form-control" name="name" placeholder="e.g. First Semester 2026" required>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Start Date</label>
+              <input class="form-control" name="start_date" type="date" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">End Date</label>
+              <input class="form-control" name="end_date" type="date" required>
+            </div>
+          </div>
+          <button class="btn btn-primary w-100 mt-3" type="submit">
+            <i class="bi bi-calendar-plus"></i> Open Window
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active windows -->
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">
+        <h6 class="card-header-title"><i class="bi bi-door-open"></i> Active Windows</h6>
+        <span class="badge badge-teal">{{ open_windows|length }} open</span>
+      </div>
+      <div class="card-body p-0">
+        {% if open_windows %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Start</th><th>End</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for w in open_windows %}
+              <tr>
+                <td><strong>{{ w.name }}</strong></td>
+                <td>{{ w.start_date }}</td>
+                <td>{{ w.end_date }}</td>
+                <td>
+                  <a class="btn btn-sm btn-danger"
+                     href="{{ url_for('examiner.close_window', window_id=w.window_id) }}"
+                     onclick="return confirm('Close this window? Lecturers will no longer be able to submit.')">
+                    <i class="bi bi-x-circle"></i> Close
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="bi bi-calendar-x"></i><p>No active windows. Create one to allow submissions.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Closed windows -->
+<div class="card">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-calendar-check"></i> Recent Closed Windows</h6>
+  </div>
+  <div class="card-body p-0">
+    {% if closed_windows %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Name</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for w in closed_windows %}
+          <tr>
+            <td>{{ w.name }}</td>
+            <td>{{ w.start_date }}</td>
+            <td>{{ w.end_date }}</td>
+            <td><span class="badge badge-slate">Closed</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-clock-history"></i><p>No closed windows yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

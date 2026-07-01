@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - RMS{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2><i class="bi bi-speedometer2"></i> Welcome back, {{ student.first_name }}</h2>
+  <p>{{ student.programme }} — Year {{ student.year }} · {{ student.student_number }}</p>
+</div>
+
+<!-- Stats -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-book"></i> Total Results</div>
+    <div class="stat-value">{{ results|length }}</div>
+    <div class="stat-sub">In your record</div>
+  </div>
+  <div class="stat-card teal">
+    <div class="stat-label"><i class="bi bi-check-circle"></i> Published</div>
+    <div class="stat-value">{{ results|selectattr('status','equalto','Published')|list|length }}</div>
+    <div class="stat-sub">Final results</div>
+  </div>
+  <div class="stat-card violet">
+    <div class="stat-label"><i class="bi bi-graph-up"></i> Average</div>
+    <div class="stat-value">{% if average %}{{ average }}{% else %}—{% endif %}</div>
+    <div class="stat-sub">Published only</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-label"><i class="bi bi-hourglass-split"></i> Awaiting</div>
+    <div class="stat-value">{{ results|rejectattr('status','equalto','Published')|list|length }}</div>
+    <div class="stat-sub">In the pipeline</div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Quick actions -->
+  <div class="col-md-6 col-lg-4">
+    <a href="{{ url_for('student.results') }}" class="quick-action">
+      <div class="card">
+        <div class="action-card-body">
+          <i class="bi bi-list-check action-icon"></i>
+          <div class="action-title">My Results</div>
+          <div class="action-sub">View all course results</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-6 col-lg-4">
+    <a href="{{ url_for('student.transcript') }}" class="quick-action">
+      <div class="card">
+        <div class="action-card-body">
+          <i class="bi bi-file-earmark-text action-icon teal"></i>
+          <div class="action-title">Transcript</div>
+          <div class="action-sub">Download full academic transcript</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-6 col-lg-4">
+    {% set published = results|selectattr('status','equalto','Published')|list %}
+    {% if published|length > 0 %}
+    <a href="{{ url_for('student.download_transcript') }}" class="quick-action">
+      <div class="card is-highlight">
+        <div class="action-card-body">
+          <i class="bi bi-file-earmark-pdf action-icon emerald"></i>
+          <div class="action-title">Download PDF</div>
+          <div class="action-sub">Get transcript instantly</div>
+        </div>
+      </div>
+    </a>
+    {% else %}
+    <div class="card is-muted">
+      <div class="action-card-body">
+        <i class="bi bi-file-earmark-pdf action-icon emerald"></i>
+        <div class="action-title">Download PDF</div>
+        <div class="action-sub">No published results yet</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Recent results preview -->
+<div class="section-title"><i class="bi bi-clock-history me-1"></i> Recent Activity</div>
+<div class="card">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-list-check"></i> Latest Results</h6>
+    <a href="{{ url_for('student.results') }}" class="btn btn-sm btn-secondary ms-auto">View all</a>
+  </div>
+  <div class="card-body p-0">
+    {% set recent = results[:6] %}
+    {% if recent %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Course</th><th>Score</th><th>Grade</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in recent %}
+          <tr>
+            <td><strong>{{ r.code }}</strong> <span class="text-muted">- {{ r.title }}</span></td>
+            <td>
+              <span class="{% if r.score >= 70 %}score-a{% elif r.score >= 60 %}score-b{% elif r.score >= 50 %}score-c{% elif r.score >= 45 %}score-d{% else %}score-f{% endif %}">
+                {{ r.score }}/100
+              </span>
+            </td>
+            <td><span class="badge {% if r.grade=='A' %}badge-emerald{% elif r.grade=='B' %}badge-blue{% elif r.grade=='C' %}badge-amber{% else %}badge-rose{% endif %}">{{ r.grade }}</span></td>
+            <td>
+              {% if r.status == 'Published' %}<span class="badge badge-teal">Published</span>
+              {% elif r.status == 'Approved' %}<span class="badge badge-emerald">Approved</span>
+              {% elif r.status == 'Locked' %}<span class="badge badge-slate">Locked</span>
+              {% else %}<span class="badge badge-amber">{{ r.status }}</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-inbox"></i><p>No results yet. Check back when your examiner publishes them.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

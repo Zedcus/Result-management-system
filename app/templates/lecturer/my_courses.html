@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}My Courses – RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-book"></i> My Courses</h2>
+  <p>Courses currently assigned to you</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-bookmarks"></i> Assigned Courses</h6>
+    <span class="text-muted text-sm">{{ courses|length }} course(s)</span>
+  </div>
+  <div class="card-body p-0">
+    {% if courses %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Code</th><th>Title</th><th>Session</th><th>Semester</th><th>Credits</th></tr>
+        </thead>
+        <tbody>
+          {% for c in courses %}
+          <tr>
+            <td><code class="code-md">{{ c.code }}</code></td>
+            <td><strong>{{ c.title }}</strong></td>
+            <td>{{ c.academic_session }}</td>
+            <td>{{ c.semester }}</td>
+            <td><span class="badge badge-blue">{{ c.credit_unit }} cr</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-book"></i>
+      <p>No courses assigned yet. Contact an administrator.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

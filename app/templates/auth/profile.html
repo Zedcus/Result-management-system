@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Profile – RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-person-circle"></i> Profile</h2>
+  <p>Manage your account details and password</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">
+        <h6 class="card-header-title"><i class="bi bi-id-card"></i> Account Information</h6>
+      </div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-label">Username</span><strong>{{ user.username }}</strong></div>
+        <div class="info-row">
+          <span class="info-label">Role</span>
+          <span class="role-pill {{ user.role_name }}">{{ user.role_name }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Status</span>
+          <span class="badge {% if user.status == 'Active' %}badge-emerald{% else %}badge-amber{% endif %}">{{
+            user.status }}</span>
+        </div>
+        <div class="info-row"><span class="info-label">Member Since</span><small>{{ user.created_at }}</small></div>
+        {% if student %}
+        <div class="info-row"><span class="info-label">Student No.</span><code
+            class="code-md">{{ student.student_number }}</code></div>
+        <div class="info-row"><span class="info-label">Programme</span>{{ student.programme }}</div>
+        <div class="info-row"><span class="info-label">Year</span>Year {{ student.year }}</div>
+        {% elif lecturer %}
+        <div class="info-row"><span class="info-label">Department</span>{{ lecturer.department }}</div>
+        {% elif examiner %}
+        <div class="info-row"><span class="info-label">Department</span>{{ examiner.department }}</div>
+        {% elif admin %}
+        <div class="info-row"><span class="info-label">Department</span>{{ admin.department }}</div>
+        {% if admin.is_super_admin %}
+        <div class="info-row"><span class="info-label">Level</span><span class="badge badge-violet"><i
+              class="bi bi-crown"></i> Super Admin</span></div>
+        {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header">
+        <h6 class="card-header-title"><i class="bi bi-envelope"></i> Update Email</h6>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="update_email">
+          <div class="row g-3 align-items-end">
+            <div class="col">
+              <label class="form-label">Email Address</label>
+              <input class="form-control" type="email" name="email" value="{{ user.email }}" required>
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-primary"><i class="bi bi-check"></i> Update</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h6 class="card-header-title"><i class="bi bi-shield-lock"></i> Change Password</h6>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="change_password">
+          <div class="row g-3">
+            <div class="col-md-12">
+              <label class="form-label">Current Password</label>
+              <input class="form-control" type="password" name="current_password" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">New Password</label>
+              <input class="form-control" type="password" name="new_password" required
+                placeholder="Min 8 chars, upper, lower, digit">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confirm New Password</label>
+              <input class="form-control" type="password" name="confirm_password" required>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-warning"><i class="bi bi-key"></i> Change Password</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

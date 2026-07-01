@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Bulk Upload – RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-file-earmark-csv"></i> Bulk Upload (CSV)</h2>
+  <p>Import multiple results at once from a CSV file</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    {% if not windows %}
+    <div class="card">
+      <div class="card-body text-center" class="empty-card-body">
+        <i class="bi bi-calendar-x" class="empty-card-icon"></i>
+        <div class="empty-card-title">No Open Submission Window</div>
+        <div class="empty-card-copy">An examiner must open a submission window before you can upload results.</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="card-header">
+        <h6 class="card-header-title"><i class="bi bi-upload"></i> Upload CSV File</h6>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('lecturer.upload_csv') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <div class="mb-3">
+            <label class="form-label">Submission Window</label>
+            <select class="form-select" name="window_id" required>
+              <option value="">Select the target window</option>
+              {% for w in windows %}
+              <option value="{{ w.window_id }}">{{ w.name }} ({{ w.start_date }} – {{ w.end_date }})</option>
+              {% endfor %}
+            </select>
+            <div class="help-text">
+              Results in the CSV will be assigned to this window.
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">CSV File</label>
+            <input class="form-control" type="file" name="csv_file" accept=".csv" required>
+            <div class="help-text">Max 2 MB · UTF-8 encoded</div>
+          </div>
+
+          <button class="btn btn-primary w-100" type="submit" class="fw-bold">
+            <i class="bi bi-upload"></i> Import Results
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">
+        <h6 class="card-header-title"><i class="bi bi-info-circle"></i> CSV Format Guide</h6>
+      </div>
+      <div class="card-body">
+        <p class="small text-secondary mb-2">
+          Your CSV must have a header row followed by one result per row. The <strong>window_id</strong> column in the CSV will be overridden by the window you select above.
+        </p>
+        <div class="csv-sample">
+          student_id,course_id,score,window_id<br>
+          4,1,85.50,3<br>
+          5,1,72.00,3<br>
+          6,1,91.25,3
+        </div>
+        <div class="mt-3" class="code-md">
+          <div class="info-row"><span class="info-label">student_id</span> Internal student ID</div>
+          <div class="info-row"><span class="info-label">course_id</span> Internal course ID</div>
+          <div class="info-row"><span class="info-label">score</span> 0–100 (decimal allowed)</div>
+          <div class="info-row"><span class="info-label">window_id</span> Overridden by selection above</div>
+        </div>
+        <div class="mt-3 notice-warning">
+          <i class="bi bi-exclamation-triangle me-1"></i>
+          Duplicate entries (same student + course + window) will be skipped automatically.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

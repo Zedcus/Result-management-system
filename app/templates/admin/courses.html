@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Courses – RMS{% endblock %}
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header">
+    <h2><i class="bi bi-book"></i> Course Management</h2>
+    <p>Create courses and assign lecturers</p>
+  </div>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#courseModal">
+    <i class="bi bi-plus-circle"></i> Add Course
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-list-check"></i> All Courses</h6>
+    <span class="text-muted text-sm">{{ courses|length }} courses</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Code</th><th>Title</th><th>Lecturer</th><th>Session</th><th>Semester</th><th>Credits</th></tr>
+        </thead>
+        <tbody>
+          {% for course in courses %}
+          <tr>
+            <td><code class="code-md">{{ course.code }}</code></td>
+            <td>{{ course.title }}</td>
+            <td class="text-table">{{ course.lecturer_name or '—' }}</td>
+            <td>{{ course.academic_session }}</td>
+            <td>{{ course.semester }}</td>
+            <td><span class="badge badge-blue">{{ course.credit_unit }} cr</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Create course modal -->
+<div class="modal fade" id="courseModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-plus-circle"></i> Create Course</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{{ url_for('admin.create_course') }}">
+        <div class="modal-body">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="mb-3">
+            <label class="form-label">Course Code</label>
+            <input class="form-control" name="code" placeholder="e.g. CS101" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input class="form-control" name="title" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Lecturer</label>
+            <select class="form-select" name="lecturer_id">
+              <option value="">Unassigned</option>
+              {% for l in lecturers %}
+              <option value="{{ l.user_id }}">{{ l.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Academic Session</label>
+            <select class="form-select" name="academic_session" required>
+              {% for s in sessions %}
+              <option value="{{ s.session_name }}">{{ s.session_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">Semester</label>
+              <select class="form-select" name="semester" required>
+                <option value="First">First</option>
+                <option value="Second">Second</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Credit Units</label>
+              <input class="form-control" name="credit_unit" type="number" min="1" max="12" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check"></i> Create Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

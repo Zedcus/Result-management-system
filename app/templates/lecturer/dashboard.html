@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Lecturer Dashboard - RMS{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2><i class="bi bi-book"></i> Lecturer Dashboard</h2>
+  <p>Your submission summary for this session</p>
+</div>
+
+<!-- Stats -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-bookmarks"></i> Courses Assigned</div>
+    <div class="stat-value">{{ courses|length }}</div>
+    <div class="stat-sub">This session</div>
+  </div>
+  <div class="stat-card teal">
+    <div class="stat-label"><i class="bi bi-file-check"></i> Uploaded</div>
+    <div class="stat-value">{{ results|length }}</div>
+    <div class="stat-sub">Total submissions</div>
+  </div>
+  <div class="stat-card emerald">
+    <div class="stat-label"><i class="bi bi-check-circle"></i> Approved</div>
+    <div class="stat-value">{{ results|selectattr('status','equalto','Approved')|list|length }}</div>
+    <div class="stat-sub">Verified by examiner</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-label"><i class="bi bi-hourglass-split"></i> Pending</div>
+    <div class="stat-value">{{ results|selectattr('status','equalto','Pending')|list|length }}</div>
+    <div class="stat-sub">Awaiting review</div>
+  </div>
+  <div class="stat-card violet">
+    <div class="stat-label"><i class="bi bi-broadcast"></i> Published</div>
+    <div class="stat-value">{{ results|selectattr('status','equalto','Published')|list|length }}</div>
+    <div class="stat-sub">Visible to students</div>
+  </div>
+</div>
+
+<!-- Quick actions -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <a href="{{ url_for('lecturer.upload') }}" class="quick-action">
+      <div class="card">
+        <div class="action-card-body">
+          <i class="bi bi-upload action-icon"></i>
+          <div class="action-title">Upload Single Result</div>
+          <div class="action-sub">Enter one student score</div>
+          {% if windows|length > 0 %}
+          <span class="badge badge-teal mt-2">{{ windows|length }} window(s) open</span>
+          {% else %}
+          <span class="badge badge-slate mt-2">No open windows</span>
+          {% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-4">
+    <a href="{{ url_for('lecturer.bulk_upload') }}" class="quick-action">
+      <div class="card">
+        <div class="action-card-body">
+          <i class="bi bi-file-earmark-csv action-icon teal"></i>
+          <div class="action-title">Bulk Upload (CSV)</div>
+          <div class="action-sub">Upload many results at once</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-4">
+    <a href="{{ url_for('lecturer.my_results') }}" class="quick-action">
+      <div class="card">
+        <div class="action-card-body">
+          <i class="bi bi-list-check action-icon violet"></i>
+          <div class="action-title">My Submissions</div>
+          <div class="action-sub">Track all uploaded results</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- Recent results preview -->
+<div class="card">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-clock-history"></i> Recent Submissions</h6>
+    <a href="{{ url_for('lecturer.my_results') }}" class="btn btn-sm btn-secondary ms-auto">View all</a>
+  </div>
+  <div class="card-body p-0">
+    {% set recent = results[:8] %}
+    {% if recent %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Course</th><th>Student</th><th>Score</th><th>Grade</th><th>Status</th><th>Uploaded</th></tr></thead>
+        <tbody>
+          {% for r in recent %}
+          <tr>
+            <td><span class="badge badge-blue">{{ r.code }}</span></td>
+            <td>{{ r.first_name }} {{ r.last_name }}</td>
+            <td>
+              <span class="{% if r.score >= 70 %}score-a{% elif r.score >= 60 %}score-b{% elif r.score >= 50 %}score-c{% elif r.score >= 45 %}score-d{% else %}score-f{% endif %}">
+                {{ r.score }}/100
+              </span>
+            </td>
+            <td><span class="badge {% if r.grade=='A' %}badge-emerald{% elif r.grade=='B' %}badge-blue{% elif r.grade=='C' %}badge-amber{% else %}badge-rose{% endif %}">{{ r.grade }}</span></td>
+            <td>
+              {% if r.status == 'Approved' %}<span class="badge badge-emerald">Approved</span>
+              {% elif r.status == 'Published' %}<span class="badge badge-teal">Published</span>
+              {% else %}<span class="badge badge-amber">{{ r.status }}</span>{% endif %}
+            </td>
+            <td><small class="text-muted">{{ r.uploaded_at }}</small></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-inbox"></i><p>No results uploaded yet. Start by uploading above.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

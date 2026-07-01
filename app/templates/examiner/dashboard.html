@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Examiner Dashboard - RMS{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2><i class="bi bi-eye"></i> Examiner Dashboard</h2>
+  <p>Result pipeline overview for this session</p>
+</div>
+
+<!-- Stats -->
+<div class="stat-grid">
+  <div class="stat-card amber">
+    <div class="stat-label"><i class="bi bi-hourglass-split"></i> Pending</div>
+    <div class="stat-value">{{ pending_count }}</div>
+    <div class="stat-sub">Awaiting your review</div>
+  </div>
+  <div class="stat-card teal">
+    <div class="stat-label"><i class="bi bi-check-circle"></i> Approved</div>
+    <div class="stat-value">{{ approved_count }}</div>
+    <div class="stat-sub">Ready to publish</div>
+  </div>
+  <div class="stat-card violet">
+    <div class="stat-label"><i class="bi bi-eye"></i> Published</div>
+    <div class="stat-value">{{ published_count }}</div>
+    <div class="stat-sub">Visible to students</div>
+  </div>
+  <div class="stat-card emerald">
+    <div class="stat-label"><i class="bi bi-window"></i> Open Windows</div>
+    <div class="stat-value">{{ open_window_count }}</div>
+    <div class="stat-sub">Active submission periods</div>
+  </div>
+</div>
+
+<!-- Workflow progress -->
+<div class="workflow-steps mb-4">
+  <div class="workflow-step {% if open_window_count > 0 %}done{% endif %}">
+    <i class="bi bi-calendar-check"></i> Window Open
+  </div>
+  <div class="workflow-step {% if pending_count > 0 %}active{% elif approved_count > 0 or published_count > 0 %}done{% endif %}">
+    <i class="bi bi-upload"></i> Results Submitted
+  </div>
+  <div class="workflow-step {% if approved_count > 0 %}active{% elif published_count > 0 %}done{% endif %}">
+    <i class="bi bi-check2-square"></i> Approved
+  </div>
+  <div class="workflow-step {% if published_count > 0 %}done{% endif %}">
+    <i class="bi bi-broadcast"></i> Published
+  </div>
+</div>
+
+<!-- Quick action cards -->
+<div class="row g-3">
+  <div class="col-md-6 col-lg-3">
+    <a href="{{ url_for('examiner.results') }}" class="quick-action">
+      <div class="card {% if pending_count > 0 %}is-warning{% endif %}">
+        <div class="action-card-body">
+          <i class="bi bi-check2-square action-icon amber"></i>
+          <div class="action-title">Review Results</div>
+          <div class="action-sub">Approve, reject or publish</div>
+          {% if pending_count > 0 %}
+          <span class="badge badge-amber mt-2">{{ pending_count }} pending</span>
+          {% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-6 col-lg-3">
+    <a href="{{ url_for('examiner.windows') }}" class="quick-action">
+      <div class="card">
+        <div class="action-card-body">
+          <i class="bi bi-calendar-range action-icon teal"></i>
+          <div class="action-title">Submission Windows</div>
+          <div class="action-sub">Open & close periods</div>
+          <span class="badge badge-teal mt-2">{{ open_window_count }} open</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-6 col-lg-3">
+    <a href="{{ url_for('examiner.sessions_view') }}" class="quick-action">
+      <div class="card">
+        <div class="action-card-body">
+          <i class="bi bi-calendar3 action-icon violet"></i>
+          <div class="action-title">Academic Sessions</div>
+          <div class="action-sub">Manage year sessions</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-6 col-lg-3">
+    {% if approved_count > 0 %}
+    <a href="{{ url_for('examiner.publish_all_approved') }}" class="quick-action"
+       onclick="return confirm('Publish all {{ approved_count }} approved results?')">
+      <div class="card is-highlight">
+        <div class="action-card-body">
+          <i class="bi bi-broadcast action-icon emerald"></i>
+          <div class="action-title">Publish All</div>
+          <div class="action-sub">Release to students now</div>
+          <span class="badge badge-emerald mt-2">{{ approved_count }} ready</span>
+        </div>
+      </div>
+    </a>
+    {% else %}
+    <div class="card is-muted">
+      <div class="action-card-body">
+        <i class="bi bi-broadcast action-icon emerald"></i>
+        <div class="action-title">Publish All</div>
+        <div class="action-sub">No approved results</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

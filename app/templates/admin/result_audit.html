@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Result Audit – RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-clipboard-data"></i> Result Change Audit</h2>
+  <p>Database-trigger-backed tamper-evident log of all result modifications</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-shield-check"></i> Change History</h6>
+    <span class="text-muted text-sm">Last 200 changes</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>When</th><th>Result ID</th><th>By</th><th>Action</th><th>Old Value</th><th>New Value</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          {% for c in changes %}
+          <tr>
+            <td><small class="text-muted">{{ c.changed_at }}</small></td>
+            <td><code class="code-md">#{{ c.result_id }}</code></td>
+            <td>{{ c.username or 'System' }}</td>
+            <td><span class="badge badge-amber">{{ c.action_type }}</span></td>
+            <td><small class="text-muted">{{ c.old_value or '–' }}</small></td>
+            <td><small class="text-muted">{{ c.new_value or '–' }}</small></td>
+            <td><small class="text-muted">{{ c.reason or '–' }}</small></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

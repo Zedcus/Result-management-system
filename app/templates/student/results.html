@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}My Results – RMS{% endblock %}
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header">
+    <h2><i class="bi bi-list-check"></i> My Results</h2>
+    <p>All course results in your academic record</p>
+  </div>
+  {% if results|selectattr('status','equalto','Published')|list|length > 0 %}
+  <a class="btn btn-success" href="{{ url_for('student.download_transcript') }}">
+    <i class="bi bi-file-earmark-pdf"></i> Download Full Transcript
+  </a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-list-check"></i> Course Results</h6>
+    <span class="text-muted text-sm">{{ results|length }} total</span>
+  </div>
+  <div class="card-body p-0">
+    {% if results %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Course</th><th>Title</th><th>Score</th><th>Grade</th><th>Status</th><th>Window</th><th>Download</th></tr>
+        </thead>
+        <tbody>
+          {% for r in results %}
+          <tr>
+            <td><strong>{{ r.code }}</strong></td>
+            <td class="text-table">{{ r.title }}</td>
+            <td>
+              <span class="{% if r.score >= 80 %}score-a{% elif r.score >= 70 %}score-a{% elif r.score >= 60 %}score-b{% elif r.score >= 50 %}score-c{% else %}score-f{% endif %}">
+                {{ r.score }}/100
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if r.grade=='A' %}badge-emerald{% elif r.grade=='B' %}badge-blue{% elif r.grade=='C' %}badge-amber{% else %}badge-rose{% endif %}">
+                {{ r.grade }}
+              </span>
+            </td>
+            <td>
+              {% if r.status == 'Published' %}<span class="badge badge-teal"><i class="bi bi-eye"></i> Published</span>
+              {% elif r.status == 'Approved' %}<span class="badge badge-emerald"><i class="bi bi-check"></i> Approved</span>
+              {% elif r.status == 'Locked' %}<span class="badge badge-slate"><i class="bi bi-lock"></i> Locked</span>
+              {% else %}<span class="badge badge-amber"><i class="bi bi-hourglass-split"></i> {{ r.status }}</span>{% endif %}
+            </td>
+            <td><small class="text-muted">{{ r.window_name }}</small></td>
+            <td>
+              {% if r.status == 'Published' %}
+              <a class="btn btn-sm btn-primary" href="{{ url_for('student.download_result', result_id=r.result_id) }}">
+                <i class="bi bi-download"></i> PDF
+              </a>
+              {% else %}
+              <span class="text-muted small">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-inbox"></i>
+      <p>No results yet. Check back when your examiner publishes them.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

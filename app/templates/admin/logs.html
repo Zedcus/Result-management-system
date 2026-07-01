@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Security Logs – RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-journal-text"></i> Security Logs</h2>
+  <p>Tamper-evident audit trail of all system events</p>
+</div>
+
+<div class="stat-grid stat-grid-three">
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-database"></i> Total Events</div>
+    <div class="stat-value">{{ stats.total }}</div>
+  </div>
+  <div class="stat-card rose">
+    <div class="stat-label"><i class="bi bi-exclamation-triangle"></i> Failed Logins</div>
+    <div class="stat-value">{{ stats.failed_logins }}</div>
+  </div>
+  <div class="stat-card teal">
+    <div class="stat-label"><i class="bi bi-calendar-day"></i> Today</div>
+    <div class="stat-value">{{ stats.today }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-list-ul"></i> Recent Events</h6>
+    <span class="text-muted text-sm">Showing last 200</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Timestamp</th><th>User</th><th>Action</th><th>Target</th><th>IP</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td><small class="text-muted">{{ log.created_at }}</small></td>
+            <td>{{ log.username or 'System' }}</td>
+            <td>
+              <span class="badge {% if 'fail' in log.action or 'lock' in log.action %}badge-rose{% elif 'login' in log.action %}badge-emerald{% else %}badge-blue{% endif %}">
+                {{ log.action }}
+              </span>
+            </td>
+            <td><small class="text-muted">{{ log.target_table or '–' }} {% if log.target_id %}#{{ log.target_id }}{% endif %}</small></td>
+            <td><code class="code-xs">{{ log.ip_address or '–' }}</code></td>
+            <td><small class="text-muted">{{ log.new_value or log.old_value or '–' }}</small></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

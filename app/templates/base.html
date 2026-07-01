@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RMS - Result Management System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+
+{% set is_auth = request.endpoint in ('auth.login', 'auth.otp') %}
+
+<body class="{{ 'auth-layout' if is_auth else 'app-layout' }}">
+
+  {% if is_auth %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-stack">
+    {% for category, message in messages %}
+    <div
+      class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' }}"
+      role="alert">
+      <span>{{ message }}</span>
+      <button type="button" class="btn-close" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <div class="auth-wrapper">
+    {% else %}
+    <header class="topbar">
+      <button class="topbar-btn d-lg-none" id="sidebarToggle" aria-label="Toggle sidebar">
+        <i class="bi bi-list"></i>
+      </button>
+      <a class="topbar-brand" href="{{ url_for('auth.dashboard') }}">
+        <span class="brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
+        <span>RMS</span>
+      </a>
+
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        {% set unread = notifications|selectattr('is_read','equalto',0)|list|length if notifications else 0 %}
+        <div class="dropdown">
+          <a class="topbar-btn" href="#" data-dropdown-toggle aria-label="Notifications">
+            <i class="bi bi-bell"></i>
+            {% if unread > 0 %}<span class="notif-dot"></span>{% endif %}
+          </a>
+          <div class="dropdown-menu notif-dropdown">
+            <div class="notif-dropdown-header">
+              <span><i class="bi bi-bell"></i> Notifications</span>
+              {% if unread > 0 %}
+              <a href="{{ url_for('notifications.mark_all_read') }}" class="link-accent text-sm">Mark all read</a>
+              {% endif %}
+            </div>
+            {% if notifications %}
+            {% for note in notifications %}
+            <a class="notif-item {% if not note.is_read %}unread{% endif %}"
+              href="{{ url_for('notifications.mark_read', notification_id=note.notification_id) }}">
+              <div class="notif-item-title">{{ note.title }}</div>
+              <div class="notif-item-msg">{{ note.message }}</div>
+              <div class="notif-item-time">{{ note.created_at }}</div>
+            </a>
+            {% endfor %}
+            {% else %}
+            <div class="notif-empty"><i class="bi bi-check-circle"></i> No notifications</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="dropdown">
+          <a class="user-chip" href="#" data-dropdown-toggle>
+            <span class="user-avatar">{{ session.username[0]|upper if session.username else '?' }}</span>
+            <span class="d-none d-md-inline">{{ session.username }}</span>
+            <span class="role-pill {{ session.role }}">{{ session.role }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end user-menu">
+            <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="bi bi-person-circle"></i>
+                Profile</a></li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li><a class="dropdown-item danger" href="{{ url_for('auth.logout') }}"><i
+                  class="bi bi-box-arrow-right"></i>
+                Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar" id="appSidebar">
+      <div class="sidebar-section">Main Menu</div>
+      <ul class="sidebar-nav">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint and request.endpoint.endswith('.dashboard') %}active{% endif %}"
+            href="{{ url_for('auth.dashboard') }}">
+            <i class="bi bi-speedometer2"></i> Dashboard
+          </a>
+        </li>
+
+        {% if session.role == 'Administrator' %}
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin.users' %}active{% endif %}"
+            href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Users</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin.students' %}active{% endif %}"
+            href="{{ url_for('admin.students') }}"><i class="bi bi-mortarboard"></i> Students</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin.courses' %}active{% endif %}"
+            href="{{ url_for('admin.courses') }}"><i class="bi bi-book"></i> Courses</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin.sessions' %}active{% endif %}"
+            href="{{ url_for('admin.sessions') }}"><i class="bi bi-activity"></i> Sessions</a></li>
+        <div class="sidebar-section">Security</div>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin.logs' %}active{% endif %}"
+            href="{{ url_for('admin.logs') }}"><i class="bi bi-journal-text"></i> Security Logs</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin.result_audit' %}active{% endif %}"
+            href="{{ url_for('admin.result_audit') }}"><i class="bi bi-clipboard-data"></i> Result Audit</a></li>
+        <div class="sidebar-section">Reports</div>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.login_audit_report') }}"><i
+              class="bi bi-file-pdf"></i> Login Audit PDF</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.security_csv_report') }}"><i
+              class="bi bi-file-earmark-spreadsheet"></i> Security CSV</a></li>
+        {% elif session.role == 'Examiner' %}
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'examiner.results' %}active{% endif %}"
+            href="{{ url_for('examiner.results') }}"><i class="bi bi-check2-square"></i> Result Review</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'examiner.windows' %}active{% endif %}"
+            href="{{ url_for('examiner.windows') }}"><i class="bi bi-calendar-range"></i> Submission Windows</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'examiner.sessions_view' %}active{% endif %}"
+            href="{{ url_for('examiner.sessions_view') }}"><i class="bi bi-calendar3"></i> Academic Sessions</a></li>
+        {% elif session.role == 'Lecturer' %}
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'lecturer.my_results' %}active{% endif %}"
+            href="{{ url_for('lecturer.my_results') }}"><i class="bi bi-list-check"></i> My Submissions</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'lecturer.upload' %}active{% endif %}"
+            href="{{ url_for('lecturer.upload') }}"><i class="bi bi-upload"></i> Upload Result</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'lecturer.bulk_upload' %}active{% endif %}"
+            href="{{ url_for('lecturer.bulk_upload') }}"><i class="bi bi-file-earmark-csv"></i> Bulk Upload</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'lecturer.my_courses' %}active{% endif %}"
+            href="{{ url_for('lecturer.my_courses') }}"><i class="bi bi-book"></i> My Courses</a></li>
+        {% elif session.role == 'Student' %}
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'student.results' %}active{% endif %}"
+            href="{{ url_for('student.results') }}"><i class="bi bi-list-check"></i> My Results</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'student.transcript' %}active{% endif %}"
+            href="{{ url_for('student.transcript') }}"><i class="bi bi-file-earmark-text"></i> Transcript</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="sidebar-section">Account</div>
+      <ul class="sidebar-nav">
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}"
+            href="{{ url_for('auth.profile') }}"><i class="bi bi-person-circle"></i> Profile</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}"><i
+              class="bi bi-box-arrow-right"></i>
+            Logout</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="mb-3">
+        {% for category, message in messages %}
+        <div
+          class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' }}"
+          role="alert">
+          <span>{{ message }}</span>
+          <button type="button" class="btn-close" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% endif %}
+
+      {% block content %}{% endblock %}
+      {% if is_auth %}
+  </div>
+  {% else %}
+  </main>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

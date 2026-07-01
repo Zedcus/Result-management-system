@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Sign In – RMS{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="auth-header">
+    <h2><i class="bi bi-shield-lock-fill"></i> RMS Portal</h2>
+    <p>Result Management System</p>
+  </div>
+  <div class="auth-body">
+    <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="mb-3">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-control" type="text" id="username" name="username" placeholder="Enter your username" required
+          autofocus>
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" type="password" id="password" name="password" placeholder="Enter your password"
+          required>
+      </div>
+      <button class="btn btn-primary w-100 py-2" type="submit" class="fw-bold">
+        <i class="bi bi-box-arrow-in-right"></i> Sign In
+      </button>
+    </form>
+    <p class="text-center mt-3 mb-0" class="text-muted text-sm">
+      Administrator &amp; Examiner accounts require email OTP.
+    </p>
+  </div>
+</div>
+{% endblock %}

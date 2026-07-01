@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}OTP Verification | RMS{% endblock %}
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="card-header text-white">
+            <h3 class="card-title mb-0">
+                <i class="bi bi-shield-check"></i> Email Verification
+            </h3>
+            <p class="card-text mt-2">Enter the code sent to your email</p>
+        </div>
+        <div class="card-body">
+            <form method="post" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="mb-4">
+                    <label class="form-label" for="token">
+                        <i class="bi bi-envelope-check"></i> OTP Code (6 digits)
+                    </label>
+                    <input class="form-control text-center" type="text" id="token" name="token" placeholder="000000"
+                        required maxlength="6">
+                </div>
+                <button class="btn btn-primary w-100 py-2 fw-bold" type="submit">
+                    <i class="bi bi-check-circle"></i> Verify OTP
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

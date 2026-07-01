@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Active Sessions – RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-activity"></i> Active Sessions</h2>
+  <p>Monitor and revoke live user sessions</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-people"></i> Currently Active</h6>
+    <span class="badge badge-blue">{{ sessions|length }} session(s)</span>
+  </div>
+  <div class="card-body p-0">
+    {% if sessions %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>User</th><th>Email</th><th>IP Address</th><th>Last Activity</th><th>Expires</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td><strong>{{ s.username }}</strong></td>
+            <td class="text-table">{{ s.email }}</td>
+            <td><code class="code-sm">{{ s.ip_address }}</code></td>
+            <td><small class="text-muted">{{ s.last_activity }}</small></td>
+            <td><small class="text-muted">{{ s.expires_at }}</small></td>
+            <td>
+              <a class="btn btn-sm btn-danger"
+                 href="{{ url_for('admin.revoke_session', session_id=s.session_id) }}"
+                 onclick="return confirm('Revoke this session?')">
+                <i class="bi bi-x-circle"></i> Revoke
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-check-circle"></i><p>No active sessions at the moment.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Upload Result – RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2><i class="bi bi-upload"></i> Upload Single Result</h2>
+  <p>Submit one student's score for a course in an open window</p>
+</div>
+
+<div class="row g-3 justify-content-center">
+  <div class="col-lg-7">
+    {% if not windows %}
+    <div class="card">
+      <div class="card-body text-center" class="empty-card-body">
+        <i class="bi bi-calendar-x" class="empty-card-icon"></i>
+        <div class="empty-card-title">No Open Submission Window</div>
+        <div class="empty-card-copy">An examiner must open a submission window before you can upload results.</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="card-header">
+        <h6 class="card-header-title"><i class="bi bi-plus-circle"></i> Result Details</h6>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('lecturer.upload_result') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="mb-3">
+            <label class="form-label">Submission Window</label>
+            <select class="form-select" name="window_id" required>
+              <option value="">Select active window</option>
+              {% for w in windows %}
+              <option value="{{ w.window_id }}">{{ w.name }} ({{ w.start_date }} to {{ w.end_date }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Course</label>
+            <select class="form-select" name="course_id" required>
+              <option value="">Select your course</option>
+              {% for c in courses %}
+              <option value="{{ c.course_id }}">{{ c.code }} — {{ c.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Student</label>
+            <select class="form-select" name="student_id" required>
+              <option value="">Select student</option>
+              {% for s in students %}
+              <option value="{{ s.student_id }}">{{ s.student_number }} – {{ s.first_name }} {{ s.last_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Score (0–100)</label>
+            <input class="form-control" name="score" type="number" min="0" max="100" step="0.01"
+                   placeholder="e.g. 85.50" required
+                   class="mono-input">
+            <div class="help-text">
+              Grade assigned automatically: A≥70 · B≥60 · C≥50 · D≥45 · F&lt;45
+            </div>
+          </div>
+          <button class="btn btn-primary w-100" type="submit" class="fw-bold">
+            <i class="bi bi-upload"></i> Submit Result
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

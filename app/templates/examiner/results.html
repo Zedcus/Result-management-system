@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Result Review – RMS{% endblock %}
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header">
+    <h2><i class="bi bi-check2-square"></i> Result Review</h2>
+    <p>Approve, reject, lock, or publish submitted results</p>
+  </div>
+  {% if approved|length > 0 %}
+  <a class="btn btn-success" href="{{ url_for('examiner.publish_all_approved') }}"
+     onclick="return confirm('Publish all {{ approved|length }} approved results to students?')">
+    <i class="bi bi-broadcast"></i> Publish All Approved ({{ approved|length }})
+  </a>
+  {% endif %}
+</div>
+
+<!-- Pending -->
+<div class="section-title"><i class="bi bi-hourglass-split me-1"></i> Pending Approval</div>
+<div class="card mb-4">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-hourglass-split"></i> Pending Results</h6>
+    <span class="badge badge-amber">{{ pending|length }}</span>
+  </div>
+  <div class="card-body p-0">
+    {% if pending %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Student</th><th>No.</th><th>Course</th><th>Score</th><th>Grade</th><th>Submitted</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for r in pending %}
+          <tr>
+            <td><strong>{{ r.first_name }} {{ r.last_name }}</strong></td>
+            <td><code class="code-sm">{{ r.student_number }}</code></td>
+            <td><span class="badge badge-blue">{{ r.code }}</span></td>
+            <td>
+              <span class="{% if r.score >= 70 %}score-a{% elif r.score >= 60 %}score-b{% elif r.score >= 50 %}score-c{% elif r.score >= 45 %}score-d{% else %}score-f{% endif %}">
+                {{ r.score }}
+              </span>
+            </td>
+            <td><span class="badge {% if r.grade=='A' %}badge-emerald{% elif r.grade=='B' %}badge-blue{% elif r.grade=='C' %}badge-amber{% else %}badge-rose{% endif %}">{{ r.grade }}</span></td>
+            <td><small class="text-muted">{{ r.uploaded_at }}</small></td>
+            <td class="table-actions">
+              <a class="btn btn-xs btn-success" href="{{ url_for('examiner.approve_result', result_id=r.result_id) }}" title="Approve">
+                <i class="bi bi-check-lg"></i> Approve
+              </a>
+              <a class="btn btn-xs btn-danger" href="{{ url_for('examiner.reject_result', result_id=r.result_id) }}"
+                 onclick="return confirm('Reject and delete this result?')" title="Reject">
+                <i class="bi bi-x-lg"></i> Reject
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-check-circle"></i><p>No pending results.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Approved -->
+<div class="section-title"><i class="bi bi-check-circle me-1"></i> Approved – Ready to Publish</div>
+<div class="card">
+  <div class="card-header">
+    <h6 class="card-header-title"><i class="bi bi-check-circle"></i> Approved Results</h6>
+    <span class="badge badge-teal">{{ approved|length }}</span>
+  </div>
+  <div class="card-body p-0">
+    {% if approved %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Student</th><th>No.</th><th>Course</th><th>Score</th><th>Grade</th><th>Approved</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for r in approved %}
+          <tr>
+            <td><strong>{{ r.first_name }} {{ r.last_name }}</strong></td>
+            <td><code class="code-sm">{{ r.student_number }}</code></td>
+            <td><span class="badge badge-blue">{{ r.code }}</span></td>
+            <td>
+              <span class="{% if r.score >= 70 %}score-a{% elif r.score >= 60 %}score-b{% elif r.score >= 50 %}score-c{% elif r.score >= 45 %}score-d{% else %}score-f{% endif %}">
+                {{ r.score }}
+              </span>
+            </td>
+            <td><span class="badge {% if r.grade=='A' %}badge-emerald{% elif r.grade=='B' %}badge-blue{% elif r.grade=='C' %}badge-amber{% else %}badge-rose{% endif %}">{{ r.grade }}</span></td>
+            <td><small class="text-muted">{{ r.approved_at }}</small></td>
+            <td class="table-actions">
+              <a class="btn btn-xs btn-success" href="{{ url_for('examiner.publish_result', result_id=r.result_id) }}" title="Publish">
+                <i class="bi bi-broadcast"></i> Publish
+              </a>
+              <a class="btn btn-xs btn-info" href="{{ url_for('examiner.lock_result', result_id=r.result_id) }}" title="Lock">
+                <i class="bi bi-lock"></i> Lock
+              </a>
+              <a class="btn btn-xs btn-danger" href="{{ url_for('examiner.reject_result', result_id=r.result_id) }}"
+                 onclick="return confirm('Reject this result?')" title="Reject">
+                <i class="bi bi-x-lg"></i> Reject
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-info-circle"></i><p>No approved results waiting.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
